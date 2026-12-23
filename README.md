@@ -14,6 +14,19 @@ producing a cited, presentation-ready research report:
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    T["Research topic"] --> C["Coordinator<br/>splits into sub-questions"]
+    C -->|3 in parallel| R["Research agents<br/>web search"]
+    R --> A["Analysis<br/>facts · cross-checks"]
+    A --> S["Synthesis<br/>thematic outline"]
+    S --> W["Writing<br/>cited draft"]
+    W --> E["Editor<br/>accuracy · citations"]
+    E --> O["Report<br/>Markdown · Word · PowerPoint"]
+    R -.-> DB[("SQLite<br/>citation registry")]
+    style C fill:#0b5d63,color:#fff,stroke:#08454a
+```
+
 - **LLM**: provider-agnostic (`agents/base.py`). Auto-detects, in order:
   Groq free tier (Llama 3.3 70B) → OpenRouter free models → Anthropic Claude →
   local Ollama. Override with `LLM_PROVIDER` / `RESEARCH_MODEL` in `config.env`.
@@ -36,6 +49,18 @@ multi-agent-research/
 ├── dashboard/         # research_ui.py (Streamlit)
 └── tests/             # offline unit tests (no API calls)
 ```
+
+## Tools and technology
+
+| Area | Technology |
+|---|---|
+| Agents / orchestration | Python, custom six-agent pipeline with structured JSON handoffs, thread-pool parallel research |
+| LLM providers | Groq (Llama 3.3 70B), OpenRouter, Anthropic Claude, local Ollama, via the OpenAI-compatible client and the Anthropic SDK |
+| Retrieval | Anthropic server-side `web_search` tool, DuckDuckGo search (`ddgs`), pypdf for documents |
+| Storage | SQLite (runs and citation registry) |
+| Exports | python-docx (Word), python-pptx (slides), Markdown |
+| UI | Streamlit dashboard with live per-stage progress |
+| Testing | pytest (offline, no API key needed) |
 
 ## Setup
 
